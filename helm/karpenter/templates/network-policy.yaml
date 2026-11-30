@@ -1,3 +1,83 @@
+{{- $needsDNS := not (has .Release.Namespace (list "kube-system" "giantswarm")) }}
+{{- $metricsPort := .Values.upstream.controller.metrics.port | default 8080 }}
+{{- $proxyPorts := list }}
+{{- range .Values.upstream.controller.env }}
+{{- if and (has (upper .name) (list "HTTP_PROXY" "HTTPS_PROXY")) .value }}
+{{- $url := urlParse .value }}
+{{- $port := regexFind "[0-9]+$" $url.host | default (ternary "443" "80" (eq $url.scheme "https")) }}
+{{- $proxyPorts = append $proxyPorts $port }}
+{{- end }}
+{{- end }}
+{{- $proxyPorts = $proxyPorts | uniq }}
+{{- if .Values.ciliumNetworkPolicy.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: karpenter
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "karpenter.labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      {{- include "karpenter.selectorLabels" . | nindent 6 }}
+  egress:
+  {{- with .Values.ciliumNetworkPolicy.egress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    # Watches pods, nodes and the Karpenter resources.
+    - toEntities:
+        - kube-apiserver
+    # AWS APIs (EC2, pricing, SSM, SQS, STS, EKS).
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    {{- with $proxyPorts }}
+    # HTTP(S) proxy from the controller env.
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+          {{- range . }}
+            - port: {{ . | quote }}
+              protocol: TCP
+          {{- end }}
+    {{- end }}
+    {{- if $needsDNS }}
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: coredns
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: k8s-dns-node-cache
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+            - port: "1053"
+              protocol: ANY
+    {{- end }}
+  {{- end }}
+  ingress:
+  {{- with .Values.ciliumNetworkPolicy.ingress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    # Health probes come from the kubelet on the host, which Cilium allows by default.
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            app.kubernetes.io/name: alloy
+            app.kubernetes.io/instance: alloy-metrics
+      toPorts:
+        - ports:
+            - port: {{ $metricsPort | quote }}
+              protocol: TCP
+  {{- end }}
+{{- else }}
 kind: NetworkPolicy
 apiVersion: networking.k8s.io/v1
 metadata:
@@ -10,13 +90,39 @@ spec:
     matchLabels:
       {{- include "karpenter.selectorLabels" . | nindent 6 }}
   ingress:
-    - ports:
-        - port: 8080
-          protocol: TCP
-        - port: 8081
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alloy
+              app.kubernetes.io/instance: alloy-metrics
+      ports:
+        - port: {{ $metricsPort }}
           protocol: TCP
   egress:
-    - {}
+    - ports:
+        - port: 443
+          protocol: TCP
+        - port: 6443
+          protocol: TCP
+        {{- range $proxyPorts }}
+        - port: {{ . }}
+          protocol: TCP
+        {{- end }}
+    {{- if $needsDNS }}
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+        - port: 1053
+          protocol: UDP
+        - port: 1053
+          protocol: TCP
+    {{- end }}
   policyTypes:
     - Egress
     - Ingress
+{{- end }}
