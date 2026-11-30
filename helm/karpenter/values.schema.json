@@ -37,6 +37,13 @@
                         "additionalProperties": true
                     },
                     "description": "Replaces the default CiliumNetworkPolicy ingress rules when set."
+                },
+                "upstreamDNSCIDRs": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Upstream DNS resolvers, used when the pod does not resolve through CoreDNS (dnsPolicy Default). When empty, DNS egress on 53 is allowed to any address."
                 }
             }
         }

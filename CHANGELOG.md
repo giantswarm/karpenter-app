@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Narrow the Karpenter network policy to the API server, the AWS APIs and DNS, with metrics ingress only from the monitoring agent. A `CiliumNetworkPolicy` is rendered by default, with a plain `NetworkPolicy` as fallback.
+- Narrow the Karpenter network policy to the API server, the AWS APIs and DNS, with metrics ingress only from the monitoring agent. DNS goes to CoreDNS, or to the upstream resolver when the pod does not use cluster DNS. A `CiliumNetworkPolicy` is rendered by default, with a plain `NetworkPolicy` as fallback.
 
 ## [2.6.0] - 2026-10-20
 

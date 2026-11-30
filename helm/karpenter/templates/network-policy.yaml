@@ -1,4 +1,9 @@
-{{- $needsDNS := not (has .Release.Namespace (list "kube-system" "giantswarm")) }}
+{{- $dnsPolicy := .Values.upstream.dnsPolicy | default "ClusterFirst" }}
+{{- $hostNetwork := .Values.upstream.hostNetwork | default false }}
+{{- $clusterDNS := or (and (eq $dnsPolicy "ClusterFirst") (not $hostNetwork)) (eq $dnsPolicy "ClusterFirstWithHostNet") }}
+{{- $upstreamDNS := not $clusterDNS }}
+{{- $needsDNS := and $clusterDNS (not (has .Release.Namespace (list "kube-system" "giantswarm"))) }}
+{{- $upstreamDNSCIDRs := .Values.ciliumNetworkPolicy.upstreamDNSCIDRs }}
 {{- $metricsPort := .Values.upstream.controller.metrics.port | default 8080 }}
 {{- $proxyPorts := list }}
 {{- range .Values.upstream.controller.env }}
@@ -61,6 +66,23 @@ spec:
             - port: "1053"
               protocol: ANY
     {{- end }}
+    {{- if $upstreamDNS }}
+    # With this dnsPolicy the pod resolves through the node's upstream resolver (e.g. the VPC resolver),
+    # whose address the chart does not know. Set ciliumNetworkPolicy.upstreamDNSCIDRs to narrow it.
+    {{- if $upstreamDNSCIDRs }}
+    - toCIDR:
+        {{- toYaml $upstreamDNSCIDRs | nindent 8 }}
+    {{- else }}
+    - toEntities:
+        - world
+    {{- end }}
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    {{- end }}
   {{- end }}
   ingress:
   {{- with .Values.ciliumNetworkPolicy.ingress }}
@@ -121,6 +143,20 @@ spec:
           protocol: UDP
         - port: 1053
           protocol: TCP
+    {{- end }}
+    {{- if $upstreamDNS }}
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+      {{- with $upstreamDNSCIDRs }}
+      to:
+        {{- range . }}
+        - ipBlock:
+            cidr: {{ . }}
+        {{- end }}
+      {{- end }}
     {{- end }}
   policyTypes:
     - Egress
