@@ -4,6 +4,6 @@ dependencies:
   version: 1.14.1
 - name: karpenter-crd
   repository: oci://public.ecr.aws/karpenter
-  version: 1.14.1
-digest: sha256:bc523a801d19a31b8b800446e0a5dd078414250dada4cbec634adf3e48506235
-generated: "2026-10-01T18:59:13.649399+02:00"
+  version: 1.15.4
+digest: sha256:a3b1348b98d9ff4f754c2e3a224e9def68c36ef88e90ccd3752d0a450fdcfb5a
+generated: "2026-12-08T02:05:37.600199763Z"
