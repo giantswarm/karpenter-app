@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Update upstream Karpenter and its CRDs to v1.15.4. Node repair, which `karpenter-bundle` enables, is now a voluntary disruption that launches a replacement first and respects NodePool disruption budgets (new reason `Unhealthy`), so a budget of `nodes: "0"` without `reasons` now also blocks repair. The `reason`, `consolidation_type`, and `error` labels of some Karpenter metrics change values, see the [upstream upgrade guide](https://karpenter.sh/v1.15/upgrading/upgrade-guide/#upgrading-to-1150).
+- Update upstream Karpenter to v1.15.4
 
 ## [2.6.0] - 2026-10-20
 
