@@ -27,3 +27,12 @@ kyverno:
 podLogs:
   enabled: false
   tenant: ""
+ciliumNetworkPolicy:
+  # Render a CiliumNetworkPolicy. When false, a plain NetworkPolicy is rendered instead.
+  enabled: true
+  # Replaces the default CiliumNetworkPolicy egress rules when set.
+  egress: []
+  # Replaces the default CiliumNetworkPolicy ingress rules when set.
+  ingress: []
+  # Upstream DNS resolvers, used when the pod does not resolve through CoreDNS (dnsPolicy Default). When empty, DNS egress on 53 is allowed to any address.
+  upstreamDNSCIDRs: []
