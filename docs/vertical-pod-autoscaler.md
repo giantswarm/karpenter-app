@@ -17,6 +17,27 @@ verticalPodAutoscaler:
     memory: 4Gi
 ```
 
+On a cluster created from a cluster chart such as `cluster-aws`, the cluster chart installs the bundle. Put the same values in the cluster's values instead, under `global.apps.karpenter.values`:
+
+```yaml
+global:
+  apps:
+    karpenter:
+      values:
+        controller:
+          resources:
+            requests:
+              memory: 1Gi
+            limits:
+              memory: 1Gi
+        verticalPodAutoscaler:
+          enabled: true
+          maxAllowed:
+            memory: 4Gi
+```
+
+Note that the cluster chart sets the bundle HelmRelease's values on every upgrade, so changes made to that HelmRelease directly don't last.
+
 The VPA then changes only the memory of the `controller` container, between these bounds:
 
 - `minAllowed.memory` is the lowest request it sets. When you leave it empty, it's the controller's memory request, so the VPA never shrinks the controller below its configured size.
