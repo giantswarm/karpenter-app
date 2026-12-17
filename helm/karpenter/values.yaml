@@ -36,3 +36,12 @@ ciliumNetworkPolicy:
   ingress: []
   # Upstream DNS resolvers, used when the pod does not resolve through CoreDNS (dnsPolicy Default). When empty, DNS egress on 53 is allowed to any address.
   upstreamDNSCIDRs: []
+verticalPodAutoscaler:
+  # Scale the controller's memory with a VerticalPodAutoscaler, for large clusters. The VPA keeps the ratio between the memory request and limit, so set them close together when you turn it on.
+  enabled: false
+  minAllowed:
+    # Lowest memory request the VPA sets. When empty, the controller's memory request.
+    memory: ""
+  maxAllowed:
+    # Highest memory request the VPA sets. Keep it below what the nodes running Karpenter can spare.
+    memory: 4Gi

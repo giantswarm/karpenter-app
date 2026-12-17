@@ -193,7 +193,7 @@ Routes upstream values under `upstream:` key and extras at top level.
 {{/* Keys that belong to the bundle chart itself (never forwarded) */}}
 {{- $bundleOnlyKeys := list "clusterID" "region" "workersIamRole" "ociRepositoryUrl" "helmRelease" -}}
 {{/* Keys forwarded as workload extras (not under upstream:) */}}
-{{- $extrasKeys := list "kyverno" "podLogs" "ciliumNetworkPolicy" -}}
+{{- $extrasKeys := list "kyverno" "podLogs" "ciliumNetworkPolicy" "verticalPodAutoscaler" -}}
 {{/* Keys with special handling */}}
 {{- $specialKeys := list "controller" "proxy" -}}
 {{- $reservedKeys := concat $bundleOnlyKeys $extrasKeys $specialKeys -}}
@@ -237,6 +237,7 @@ Routes upstream values under `upstream:` key and extras at top level.
 {{- $_ := set $workloadValues "kyverno" .Values.kyverno -}}
 {{- $_ := set $workloadValues "podLogs" .Values.podLogs -}}
 {{- $_ := set $workloadValues "ciliumNetworkPolicy" .Values.ciliumNetworkPolicy -}}
+{{- $_ := set $workloadValues "verticalPodAutoscaler" .Values.verticalPodAutoscaler -}}
 
 {{- $workloadValues | toYaml -}}
 {{- end -}}
