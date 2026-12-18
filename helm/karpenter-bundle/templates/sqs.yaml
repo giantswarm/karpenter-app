@@ -164,7 +164,7 @@ spec:
         ]
       }
 ---
-apiVersion: cloudwatchevents.aws.upbound.io/v1beta1
+apiVersion: cloudwatchevents.aws.upbound.io/v1beta2
 kind: Target
 metadata:
   name: {{ .Values.clusterID }}-health
@@ -184,7 +184,7 @@ spec:
         giantswarm.io/cluster: {{ .Values.clusterID }}
         giantswarm.io/used-for: karpenter-health
 ---
-apiVersion: cloudwatchevents.aws.upbound.io/v1beta1
+apiVersion: cloudwatchevents.aws.upbound.io/v1beta2
 kind: Target
 metadata:
   name: {{ .Values.clusterID }}-spotinterruption
@@ -204,7 +204,7 @@ spec:
         giantswarm.io/cluster: {{ .Values.clusterID }}
         giantswarm.io/used-for: karpenter-spotinterruption
 ---
-apiVersion: cloudwatchevents.aws.upbound.io/v1beta1
+apiVersion: cloudwatchevents.aws.upbound.io/v1beta2
 kind: Target
 metadata:
   name: {{ .Values.clusterID }}-rebalance
@@ -224,7 +224,7 @@ spec:
         giantswarm.io/cluster: {{ .Values.clusterID }}
         giantswarm.io/used-for: karpenter-rebalance
 ---
-apiVersion: cloudwatchevents.aws.upbound.io/v1beta1
+apiVersion: cloudwatchevents.aws.upbound.io/v1beta2
 kind: Target
 metadata:
   name: {{ .Values.clusterID }}-statechange
