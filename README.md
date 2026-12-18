@@ -11,7 +11,7 @@ Here we define the `karpenter-bundle` and `karpenter` charts with their template
 |------|---------------|--------------|
 | **BUNDLE-ONLY** | Management cluster only | Never forwarded to workload chart. Examples: `clusterID`, `region`, `workersIamRole`, `ociRepositoryUrl`, `helmRelease` |
 | **UPSTREAM** | Workload cluster, under `upstream:` key | Routed to the unmodified upstream Karpenter subchart. Controls the actual application: images, controller settings, service accounts, etc. |
-| **EXTRAS** | Workload cluster, at top level (not under `upstream:`) | Consumed by GS extras templates: `kyverno`, `podLogs`, `ciliumNetworkPolicy` |
+| **EXTRAS** | Workload cluster, at top level (not under `upstream:`) | Consumed by GS extras templates: `kyverno`, `podLogs`, `ciliumNetworkPolicy`, `verticalPodAutoscaler` |
 
 ## Architecture
 
@@ -34,6 +34,7 @@ Management Cluster (Bundle)                 Workload Cluster (Karpenter)
 │  │ IAM Roles (Crossplane)  │    │        │  │ - (Cilium)NetworkPolicy    │  │
 │  │ - karpenter             │    │        │  │ - PSS PolicyException      │  │
 │  │ - nodeclassgenerator    │    │        │  │ - PodLogs                  │  │
+│  │                         │    │        │  │ - VerticalPodAutoscaler    │  │
 │  └─────────────────────────┘    │        │  └────────────────────────────┘  │
 │                                 │        │                                  │
 │  ┌─────────────────────────┐    │        │                                  │
@@ -72,6 +73,10 @@ Management Cluster (Bundle)                 Workload Cluster (Karpenter)
 - **Unmodified upstream** — version bump is `helm dependency update`, no fork maintenance
 - **Separation of concerns** — IAM, SQS, and Flux on management cluster; application on workload cluster
 - **Single App CR** — install `karpenter-bundle` once on the management cluster
+
+## Documentation
+
+- [Vertical Pod Autoscaler for the Karpenter controller](docs/vertical-pod-autoscaler.md)
 
 ## Installation
 

@@ -1,0 +1,30 @@
+{{- if .Values.verticalPodAutoscaler.enabled }}
+{{- $minMemory := .Values.verticalPodAutoscaler.minAllowed.memory | default (dig "controller" "resources" "requests" "memory" "" .Values.upstream) }}
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: karpenter
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "karpenter.labels" . | nindent 4 }}
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: karpenter
+  updatePolicy:
+    updateMode: Auto
+  resourcePolicy:
+    containerPolicies:
+      - containerName: controller
+        controlledResources:
+          - memory
+        {{- /* Karpenter reads its memory limit through MEMORY_LIMIT, so the limit has to grow with the request. */}}
+        controlledValues: RequestsAndLimits
+        {{- with $minMemory }}
+        minAllowed:
+          memory: {{ . }}
+        {{- end }}
+        maxAllowed:
+          memory: {{ required "verticalPodAutoscaler.maxAllowed.memory is required when the VPA is enabled" .Values.verticalPodAutoscaler.maxAllowed.memory }}
+{{- end }}

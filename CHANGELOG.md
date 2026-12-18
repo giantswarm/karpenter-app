@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add an optional `VerticalPodAutoscaler` for the Karpenter controller's memory, off by default. Turn it on with `verticalPodAutoscaler.enabled` for large clusters, where a fixed memory limit gets the controller OOMKilled. See [docs/vertical-pod-autoscaler.md](docs/vertical-pod-autoscaler.md).
+
 ### Changed
 
 - Update upstream Karpenter to v1.15.4

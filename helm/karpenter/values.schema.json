@@ -46,6 +46,33 @@
                     "description": "Upstream DNS resolvers, used when the pod does not resolve through CoreDNS (dnsPolicy Default). When empty, DNS egress on 53 is allowed to any address."
                 }
             }
+        },
+        "verticalPodAutoscaler": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Scale the controller's memory with a VerticalPodAutoscaler. The VPA keeps the ratio between the memory request and limit."
+                },
+                "minAllowed": {
+                    "type": "object",
+                    "properties": {
+                        "memory": {
+                            "type": "string",
+                            "description": "Lowest memory request the VPA sets. When empty, the controller's memory request."
+                        }
+                    }
+                },
+                "maxAllowed": {
+                    "type": "object",
+                    "properties": {
+                        "memory": {
+                            "type": "string",
+                            "description": "Highest memory request the VPA sets."
+                        }
+                    }
+                }
+            }
         }
     }
 }
