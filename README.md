@@ -11,7 +11,7 @@ Here we define the `karpenter-bundle` and `karpenter` charts with their template
 |------|---------------|--------------|
 | **BUNDLE-ONLY** | Management cluster only | Never forwarded to workload chart. Examples: `clusterID`, `region`, `workersIamRole`, `ociRepositoryUrl`, `helmRelease` |
 | **UPSTREAM** | Workload cluster, under `upstream:` key | Routed to the unmodified upstream Karpenter subchart. Controls the actual application: images, controller settings, service accounts, etc. |
-| **EXTRAS** | Workload cluster, at top level (not under `upstream:`) | Consumed by GS extras templates: `kyverno`, `podLogs` |
+| **EXTRAS** | Workload cluster, at top level (not under `upstream:`) | Consumed by GS extras templates: `kyverno`, `podLogs`, `ciliumNetworkPolicy` |
 
 ## Architecture
 
@@ -31,7 +31,7 @@ Management Cluster (Bundle)                 Workload Cluster (Karpenter)
 │  └─────────────────────────┘    │        │                                  │
 │                                 │        │  ┌────────────────────────────┐  │
 │  ┌─────────────────────────┐    │        │  │ GS Extras                  │  │
-│  │ IAM Roles (Crossplane)  │    │        │  │ - NetworkPolicy            │  │
+│  │ IAM Roles (Crossplane)  │    │        │  │ - (Cilium)NetworkPolicy    │  │
 │  │ - karpenter             │    │        │  │ - PSS PolicyException      │  │
 │  │ - nodeclassgenerator    │    │        │  │ - PodLogs                  │  │
 │  └─────────────────────────┘    │        │  └────────────────────────────┘  │
@@ -49,7 +49,7 @@ Management Cluster (Bundle)                 Workload Cluster (Karpenter)
 | Chart | Cluster | Purpose |
 |-------|---------|---------|
 | `karpenter-bundle` | Management | Orchestrator: creates IAM roles (Crossplane), SQS queue + event rules, Flux resources (OCIRepository + HelmRelease), and ConfigMap with computed values |
-| `karpenter` | Workload (via Flux) | Wraps the unmodified upstream Karpenter chart as a dependency (`alias: upstream`) and adds GS extras (NetworkPolicy, PSS exceptions, PodLogs) |
+| `karpenter` | Workload (via Flux) | Wraps the unmodified upstream Karpenter chart as a dependency (`alias: upstream`) and adds GS extras (network policy, PSS exceptions, PodLogs) |
 
 ### Value flow
 
